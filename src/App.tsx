@@ -16,6 +16,7 @@ import InterviewPath from './pages/InterviewPath';
 import CheatSheets from './pages/CheatSheets';
 import Login from './pages/Login';
 import Subscription from './pages/Subscription';
+import NotFound from './pages/NotFound';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { useAuth } from './context/AuthContext';
@@ -30,13 +31,17 @@ function HomePage() {
   const navigate = useNavigate();
 
   const handleCardClick = (link: string, isExternal: boolean = false) => {
-    if (!user) {
-      // If not logged in, redirect to login
+    // Allow navigation to certain pages without login
+    const publicPages = ['/dsa-hub', '/core-subjects', '/sql-hub'];
+    const isPublicPage = publicPages.includes(link);
+    
+    if (!user && !isPublicPage && !isExternal) {
+      // If not logged in and trying to access protected content, redirect to login
       window.location.href = '/login';
       return;
     }
     
-    // If logged in, proceed with navigation
+    // If logged in or accessing public content, proceed with navigation
     if (isExternal) {
       window.open(link, '_blank', 'noopener,noreferrer');
     } else {
@@ -436,33 +441,32 @@ function LearningCard({ icon, title, description, color, link, onClick }: Learni
 
   const isExternalLink = link && (link.startsWith('http') || link.startsWith('https'));
 
+  const handleCardNavigation = () => {
+    if (onClick) {
+      onClick();
+    } else if (link) {
+      if (isExternalLink) {
+        window.open(link, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = link;
+      }
+    }
+  };
+
   return (
-    <div className={`bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 ${hoverBgClass}`}>
-      {onClick ? (
-        <div onClick={onClick} className="flex flex-col flex-1 cursor-pointer">
-          {cardContent}
-          <div className="p-6 pt-0">
-            <button
-              className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-            >
-              <span>View Details</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col flex-1">
-          {cardContent}
-          <div className="p-6 pt-0">
-            <button
-              className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-            >
-              <span>View Details</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
+    <div 
+      onClick={handleCardNavigation}
+      className={`bg-gray-900/50 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-green-950/30 flex flex-col hover:-translate-y-1 ${hoverBgClass} cursor-pointer`}
+    >
+      {cardContent}
+      <div className="p-6 pt-0">
+        <button
+          className={`block w-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
+        >
+          <span>View Details</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -496,6 +500,16 @@ function App() {
             <Route path="/aptitude" element={
               <ProtectedRoute>
                 <Aptitude />
+              </ProtectedRoute>
+            } />
+            <Route path="/aptitude-interview-ready" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Aptitude Interview Ready</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
               </ProtectedRoute>
             } />
             <Route path="/all-problems" element={
@@ -533,6 +547,57 @@ function App() {
                 <CheatSheets />
               </ProtectedRoute>
             } />
+            <Route path="/resume" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Resume Builder</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            } />
+            <Route path="/hr-interview" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">HR Interview Preparation</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            } />
+            <Route path="/coding-practice" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Coding Practice</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            } />
+            <Route path="/roadmaps" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Learning Roadmaps</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            } />
+            <Route path="/projects" element={
+              <ProtectedRoute>
+                <div className="min-h-screen bg-black text-white flex items-center justify-center">
+                  <div className="text-center">
+                    <h1 className="text-2xl font-bold mb-4">Projects</h1>
+                    <p className="text-gray-400">Coming Soon!</p>
+                  </div>
+                </div>
+              </ProtectedRoute>
+            } />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Router>
       </CardLockProvider>

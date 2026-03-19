@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, BookOpen } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, BookOpen } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -30,11 +30,13 @@ export default function Login() {
     try {
       await loginWithGoogle();
       console.log("Google login successful");
+      alert("Login successful!");
       
       // Navigate to home page after successful login
       navigate("/");
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Google login error:", error);
+      alert(error?.message || "Google login failed. Please try again.");
     }
   };
 
@@ -50,16 +52,20 @@ export default function Login() {
         }
 
         await signupWithEmail(formData.email, formData.password);
-        console.log("Account created");
+        console.log("Account created successfully");
+        alert("Account created successfully! Please login.");
+        setIsSignUp(false); // Switch to login mode
+        return;
       } else {
         await loginWithEmail(formData.email, formData.password);
         console.log("Login successful");
+        alert("Login successful!");
+        // Navigate to home page after successful login
+        navigate("/");
       }
-
-      // Navigate to home page after successful login/signup
-      navigate("/");
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
+      console.error("Authentication error:", error);
+      alert(error?.message || "Authentication failed. Please try again.");
     }
   };
 
